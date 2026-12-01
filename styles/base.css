@@ -28,10 +28,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px;}
 
 .btn {
-    display: inline-flex; align-items: center; padding: 0.7rem 1.15;
+    display: inline-flex;
+    align-items: center; 
+    padding: 0.7rem 1.15rem;
     border: 1.5px solid var(--text); border-radius: var(--radius);
-    background: transparent; font: 700 1rem/1,2 var(--font-display); text-decoration: none;
-    transition: background var(--ease), color var(--ease) border-color var(--ease);
+    background: transparent; 
+    font: 700 1rem/1.2 var(--font-display);text-decoration: none;
+    transition: background var(--ease), color var(--ease), border-color var(--ease);
 }
 .btn:hover {background: var(--text); color: var(--bg); }
 .btn--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink);}
