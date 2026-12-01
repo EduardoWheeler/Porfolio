@@ -10,7 +10,7 @@
     position: relative;
     width: min(100%, 920px);
     min-height: min(85dvh, 740px);
-    padding: clamp(1.5rem, 4vw, 31.5rem);
+    padding: clamp(1.5rem, 4vw, 3.5rem);
     background: var(--paper);
     color: var(--ink);
     border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
@@ -90,7 +90,7 @@
 }
 
 .book-item__label {
-    font: 700 0.9 rem var(--font-display);
+    font: 700 0.9rem var(--font-display);
     letter-spacing: 0.03em;
     border-bottom: 1.5px solid transparent;
 }
@@ -115,7 +115,7 @@
     }
 }
 
-@media (max-widht: 620px) {
+@media (max-width: 620px) {
     .book-cover__canvas {
         position: static;
         display: grid;
