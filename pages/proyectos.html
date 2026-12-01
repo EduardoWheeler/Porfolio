@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyectos - Porfolio</title>
+    <link rel="stylesheet" href="../styles/tokens.css">
+    <link rel="stylesheet" href="../styles/base.css">
+    <link rel="stylesheet" href="../styles/layout.css">
+    <script type="module" src="../js/main.js"></script>
+</head>
+<body>
+    <a class="skip" href="#main">saltar al contenido</a>
+    <header class="nav">
+        <div class="nav__inner">
+            <a class="brand" href="../index.html">volver al libro</a>
+            <nav aria-label="Subpaginas">
+                <ul class="nav__links">
+                    <li><a href="proyectos.html" aria-current="page">proyectos</a></li>
+                    <li><a href="sobre-mi.html">sobre-mi</a></li>
+                    <li><a href="contacto.html">contacto</a></li>
+                </ul>
+            </nav>
+            <button id="theme-toggle" class="icon-btn" type="button" aria-label="Modo oscuro" aria-pressed="false">
+                <span aria-hidden="true">?</span>
+            </button>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="section" id="proyectos" aria-labelledby="h-proyectos">
+            <h1 id="h-proyectos">proyectos</h1>
+            <div>
+                <div id="filters" class="filters" role="group" aria-label="Filtrar proyectos por categoria"></div>
+                <p id="count" class="muted" role="status"></p>
+                <ul id="grid" class="grid"></ul>
+            </div>
+        </section>
+    </main>
+
+    <dialog id="modal" class="modal" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-summary">
+        <div class="modal__body">
+            <button class="icon-btn modal__close" type="button" data-close aria-label="cerrar detalle">
+                <span aria-hidden="true">?</span>
+            </button>
+            <p id="modal-category" class="tag"></p>
+            <h3 id="modal-title"></h3>
+            <p id="modal-summary" class="muted"></p>
+            <h4>problema</h4>
+            <p id="modal-problem"></p>
+            <h4>solucion tecnica</h4>
+            <p id="modal-solution"></p>
+            <h4>stack utilizaso</h4>
+            <ul id="modal-stack" class="tags"></ul>
+            <div id="modal-links" class="actions"></div>
+        </div>
+    </dialog>
+</body>
+</html>

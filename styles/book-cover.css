@@ -1,0 +1,131 @@
+.book-stage {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: clamp(1rem, 4vw, 3rem);
+    background: radial-gradient(circle at 50% 35%, var(--bg), var(--line));
+}
+
+.book-cover {
+    position: relative;
+    width: min(100%, 920px);
+    min-height: min(85dvh, 740px);
+    padding: clamp(1.5rem, 4vw, 31.5rem);
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+    border-radius: 4px 16px 16px 4px;
+    box-shadow: 
+    inset 22px 0 32px -20px rgb(0 0 0 / 0.35),
+    12px 18px 45px -15px var(--paper-shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.book-cover__spine {
+    position: absolute;
+    inset: 0 auto 0 14px;
+    width: 2px;
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.book-cover__header {
+    position: relative;
+    z-index: 2;
+    max-width: 44ch;
+    padding-left: 0.75rem;
+}
+
+.book-cover__kicker {
+    font: 700 0.85rem var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    opacity: 0.7;
+    margin-bottom: 0.5rem;
+}
+
+.book-cover__phrase {
+    margin-top: 1rem;
+    min-height: 3.4em;
+    font-style: italic;
+    color: color-mix(in srgb, var(--ink) 80%, transparent);
+}
+
+.book-cover__canvas {
+    position: relative;
+    flex: 1;
+    min-height: 320px;
+    margin-top: 1.5rem;
+}
+
+.book-item {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    gap: 0.3rem;
+    text-decoration: none;
+    animation: float-drawing 6s ease-in-out var(--delay, 0s) infinite;
+    transition: scale 0.25s ease;
+}
+
+.book-item__drawing {
+    width: clamp(80px, 15vw, 150px);
+    height: auto;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+}
+
+:root[data-theme="dark"] .book-item__drawing {
+    filter: invert(0.92);
+    mix-blend-mode: screen;
+}
+
+.book-item__glyph {
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.book-item__label {
+    font: 700 0.9 rem var(--font-display);
+    letter-spacing: 0.03em;
+    border-bottom: 1.5px solid transparent;
+}
+
+.book-item:hover,
+.book-item:focus-visible {
+    animation-play-state: paused;
+    scale: 1.07;
+}
+
+.book-item:hover .book-item__label,
+.book-item:focus-visible .book-item__label {
+    border-bottom-color: var(--accent);
+}
+
+@keyframes float-drawing {
+    0%, 100% {
+        transform: translate(-50%, -50%) translateY(0px) rotate(-1.5deg);
+    }
+    50% {
+        transform: translate(-50%, -50%) translateY(-10px) rotate(1.5deg);
+    }
+}
+
+@media (max-widht: 620px) {
+    .book-cover__canvas {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+        align-items: center;
+    }
+    .book-item {
+    position: static;
+    transform: none;
+    animation: none;
+    }
+}

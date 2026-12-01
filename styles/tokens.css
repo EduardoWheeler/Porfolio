@@ -1,0 +1,40 @@
+:root {
+    color-scheme: light;
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --text: #121826;
+    --muted: #4d5668;
+    --line: #d5d9e2;
+    --accent: #2236e0;
+    --accent-ink: #ffffff;
+    --success: #116a37;
+    --paper: #f3efe6;
+    --paper-shadow: #cfc6b4;
+    --ink: #171614;
+    --font-display: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --font-body: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --space-1: 0.5rem;
+    --space-2: 1rem;
+    --space-3: 1.5rem;
+    --space-4: 3rem;
+    --space-5: 6rem;
+    --radius: 3px;
+    --maxw: 1160px;
+    --nav-h: 4rem;
+    --ease: o.18 var ease;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0e1420;
+    --surface: #151d2d;
+    --text: #eef1f8;
+    --muted: #a3adc2;
+    --line: #27324a;
+    --accent: #9fb2ff;
+    --accent-ink: #0e1420;
+    --success: #6ee7a0;
+    --paper: #17181c;
+    --paper-shadow: #07080a;
+    --ink: #efeae0;
+}

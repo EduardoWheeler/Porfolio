@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contacto — Portfolio</title>
+    <link rel="stylesheet" href="../styles/tokens.css">
+    <link rel="stylesheet" href="../styles/base.css">
+    <link rel="stylesheet" href="../styles/layout.css">
+    <script type="module" src="../js/main.js"></script>
+</head>
+<body>
+    <a class="skip" href="#main">saltar al contenido</a>
+    <header class="nav">
+    <div class="nav__inner">
+        <a class="brand" href="../index.html">volver al libro</a>
+        <nav aria-label="Subpáginas">
+        <ul class="nav__links">
+            <li><a href="proyectos.html">proyectos</a></li>
+            <li><a href="sobre-mi.html">sobre mí</a></li>
+            <li><a href="contacto.html" aria-current="page">contacto</a></li>
+        </ul>
+        </nav>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Modo oscuro" aria-pressed="false">
+        <span aria-hidden="true">?</span>
+        </button>
+    </div>
+    </header>
+
+    <main id="main">
+    <section class="section" id="contacto" aria-labelledby="h-contacto">
+        <h1 id="h-contacto">contacto</h1>
+        <div>
+        <p class="contact__email">eduwhlrcontacto@gmail.com</p>
+        <p class="muted">escribime si querés hablar de un proyecto o propuesta.</p>
+        <div class="actions">
+            <button id="copy-email" class="btn btn--primary" type="button" data-copy="tu-correo@ejemplo.com">copiar correo</button>
+            <a class="btn" href="https://github.com/EduardoWheeler" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+        <p id="copy-status" class="sr-only" role="status"></p>
+        </div>
+    </section>
+    </main>
+</body>
+</html>

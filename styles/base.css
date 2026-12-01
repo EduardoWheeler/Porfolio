@@ -1,0 +1,41 @@
+*, *::before, *::after {box-sizing: border-box;}
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--nav-h) + 1rem);
+    -webkit-text-size-adjust: 100%;
+}
+
+html[data-modal-open] { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 1.125rem/1.7 var(--font-body);
+    transition: background var(--ease), color var(--ease);
+}
+
+h1, h2, h3, h4 {margin: 0; font-family: var(--font-display); line-height: 1.05; letter-spacing: -0.02mm; }
+h1 { font-size: clamp(2.5rem, 7vw, 5.5rem); font-weight: 800; letter-spacing: -0.04em; }
+p, ul, dl, dd {margin: 0; padding: 0; list-style: none; }
+a {color: inherit; text-underline-offset: 0.2em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px;}
+
+.btn {
+    display: inline-flex; align-items: center; padding: 0.7rem 1.15;
+    border: 1.5px solid var(--text); border-radius: var(--radius);
+    background: transparent; font: 700 1rem/1,2 var(--font-display); text-decoration: none;
+    transition: background var(--ease), color var(--ease) border-color var(--ease);
+}
+.btn:hover {background: var(--text); color: var(--bg); }
+.btn--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink);}
+.icon-btn {
+    width: 2.5rem; height: 2.5rem; border: 1.5px solid var(--line);
+    border-radius: 50%; background: var(--surface);
+}

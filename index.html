@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PORFOLIO</title>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/base.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/book-cover.css">
+    <script type="module" src="js/book-cover.js"></script>
+</head>
+<body>
+    <main id="main" class="book-stage">
+        <article class="book-cover">
+            <div class="book-cover__spine" aria-hidden="true"></div>
+            <header class="book-cover__header">
+                <p class="book-cover__kicker">FREMITO</p>
+                <h1 class="book-cover__title">ARTE COMO LENGUAJE UNIVERSAR</h1>
+                <p id="book-phrase" class="book-cover__phrase" aria-live="polite">
+                    hola
+                </p>
+            </header>
+            <div id="book-canvas" class="book-cover__canvas"></div>
+        </article>
+    </main>
+</body>
+</html>
