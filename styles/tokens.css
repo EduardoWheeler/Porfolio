@@ -21,7 +21,7 @@
     --radius: 3px;
     --maxw: 1160px;
     --nav-h: 4rem;
-    --ease: o.18 var ease;
+    --ease: 0.18s ease;
 }
 
 :root[data-theme="dark"] {
