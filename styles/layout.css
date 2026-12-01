@@ -46,4 +46,9 @@
 .modal__body { position: relative; padding: var(--space-4) var(--space-3) var(--space-3); }
 .modal__close { position: absolute; top: 1rem; right: 1rem; }
 .modal h3 { margin: 0.25rem 2.5rem 0.5rem 0; font-size: 2rem; }
+.book-item__label {
+    max-width: 14ch;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
 @keyframes modal-in { from { opacity: 0; transform: translateY(8px); } }
