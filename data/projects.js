@@ -6,14 +6,13 @@ export const categoryLabels = {
 
 export const projects = [
     {
-        id:"id",
-        title: "nombre proyecto",
-        category: "categoria",
-        summary: "explicacion",
-        problem: "problema",
-        solution: "solucion",
-        stack: ["herramientas utilizadas"],
-        github: "github",
-        demo: null
+        id: "proyecto-ejemplo",
+        title: "Nombre del proyecto",
+        category: "web",
+        summary: "Explicación breve del proyecto.",
+        problem: "Problema que resuelve.",
+        solution: "Solución técnica implementada.",
+        stack: ["HTML", "CSS", "JavaScript"],
+        github: "https://github.com/EduardoWheeler",
     }
 ];
