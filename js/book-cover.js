@@ -25,6 +25,7 @@ export function initBookCover(rootSelector = "#book-canvas", phraseSelector = "#
     img.className = "book-item__drawing";
     img.src = item.drawing;
     img.alt = "";
+    img.decoding = "async";
     img.setAttribute("aria-hidden", "true");
 
     const glyph = document.createElement("span");
