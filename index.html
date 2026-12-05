@@ -27,6 +27,15 @@
             </header>
             <div id="book-canvas" class="book-cover__canvas"></div>
         </article>
+        <section id="cover-gallery" class="cover-gallery" aria-labelledby="cover-gallery-title" hidden>
+            <header class="cover-gallery__header">
+                <h2 id="cover-gallery-title" class="cover-gallery__title"></h2>
+                <a id="cover-gallery-link" class="cover-gallery__link" href="#">Ver sección</a>
+                <button id="cover-gallery-close" class="cover-gallery__close" type="button" aria-label="Cerrar galería">&times;</button>
+            </header>
+            <div id="cover-gallery-grid" class="cover-gallery__grid"></div>
+        </section>
     </main>
+    <canvas id="wg-transition" class="wg-canvas" aria-hidden="true"></canvas>
 </body>
 </html>
