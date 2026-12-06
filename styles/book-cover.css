@@ -3,7 +3,7 @@
     display: grid;
     place-items: center;
     padding: clamp(1rem, 4vw, 3rem);
-    background: radial-gradient(circle at 50% 35%, var(--bg), var(--line));
+    background: transparent;
 }
 
 .book-cover {
@@ -11,7 +11,8 @@
     width: min(100%, 920px);
     min-height: min(85dvh, 740px);
     padding: clamp(1.5rem, 4vw, 3.5rem);
-    background: var(--paper);
+    background: color-mix(in srgb, var(--paper) 90%, transparent);
+    backdrop-filter: blur(14px);
     color: var(--ink);
     border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
     border-radius: 4px 16px 16px 4px;
