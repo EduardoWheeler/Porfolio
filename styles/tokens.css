@@ -1,6 +1,8 @@
 :root {
     color-scheme: light;
     --bg: #f5f6f8;
+    --page-bg-image: url("../assets/drawings/primera pantalla/fondo de pantalla.png");
+    --bg-scrim: rgb(245 246 248 / 0.42);
     --surface: #ffffff;
     --text: #121826;
     --muted: #4d5668;
@@ -27,6 +29,7 @@
 :root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #0e1420;
+    --bg-scrim: rgb(14 20 32 / 0.68);
     --surface: #151d2d;
     --text: #eef1f8;
     --muted: #a3adc2;
