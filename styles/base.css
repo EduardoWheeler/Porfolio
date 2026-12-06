@@ -14,7 +14,15 @@ html[data-modal-open] { overflow: hidden; }
 
 body {
     margin: 0;
-    background: var(--bg);
+    min-height: 100dvh;
+    background-color: var(--bg);
+    background-image:
+        linear-gradient(var(--bg-scrim), var(--bg-scrim)),
+        var(--page-bg-image);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     color: var(--text);
     font: 1.125rem/1.7 var(--font-body);
     transition: background var(--ease), color var(--ease);
