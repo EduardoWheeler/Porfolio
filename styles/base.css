@@ -25,7 +25,8 @@ body {
     transition: background-color var(--ease), color var(--ease);
 }
 
-/* Fondo ilustrado: capa fija del tamaño del viewport, centrada, sin recortar ni deformar */
+/* Fondo ilustrado: capa fija del tamaño del viewport, centrada y sin deformar.
+   El tamaño (cover / contain) lo define cada vista con --page-bg-size. */
 body::before {
     content: "";
     position: fixed;
@@ -39,7 +40,9 @@ body::before {
     background-image: var(--page-bg-image, none);
     background-position: center center;
     background-repeat: no-repeat;
-    background-size: contain;
+    background-size: var(--page-bg-size, contain);
+    filter: var(--page-bg-filter, none);
+    scale: var(--page-bg-scale, 1);
 }
 
 h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); line-height: 1.05; letter-spacing: -0.02mm; }
@@ -66,7 +69,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     border-radius: 50%; background: var(--surface); color: var(--text);
 }
 
-/* Utilidades usadas por el HTML (no estaban definidas) */
+/* Utilidades usadas por el HTML */
 .sr-only {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
     overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;

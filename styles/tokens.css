@@ -29,7 +29,7 @@
     --bg-dibujos-image: url("../assets/drawings/pantalla dibujos/fondo dibujos.png");
     --bg-subpage-image: none; /* proyectos, sobre-mi, contacto: poné acá su fondo si querés uno */
 
-    /* Color sólido de respaldo en los márgenes libres (idealmente igual al borde de cada imagen) */
+    /* Color sólido de respaldo (idealmente igual al color predominante de cada imagen) */
     --bg-home-color: var(--bg);
     --bg-dibujos-color: var(--bg);
     --bg-subpage-color: var(--bg);
@@ -55,15 +55,21 @@
 .page--home {
     --page-bg-image: var(--bg-home-image);
     --page-bg-color: var(--bg-home-color);
-    --scene-w: 1920; /* AJUSTAR: ancho en px de fondo de pantalla.png */
-    --scene-h: 1080; /* AJUSTAR: alto en px de fondo de pantalla.png */
+    --page-bg-size: cover;        /* solo para la capa de relleno desenfocada */
+    --page-bg-filter: blur(28px) brightness(0.92);
+    --page-bg-scale: 1.15;        /* oculta los bordes difuminados */
+    --scene-w: 1920;
+    --scene-h: 1080;
 }
 
 .page--dibujos {
     --page-bg-image: var(--bg-dibujos-image);
     --page-bg-color: var(--bg-dibujos-color);
-    --scene-w: 1920; /* AJUSTAR: ancho en px de fondo dibujos.png */
-    --scene-h: 1080; /* AJUSTAR: alto en px de fondo dibujos.png */
+    --page-bg-size: cover;
+    --page-bg-filter: blur(28px) brightness(0.92);
+    --page-bg-scale: 1.15;
+    --scene-w: 1920;              /* AJUSTAR si fondo dibujos.png tiene otra proporción */
+    --scene-h: 1080;
 }
 
 .page--sub {

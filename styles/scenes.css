@@ -2,83 +2,99 @@
 
 .page--home,
 .page--dibujos {
-    display: grid;
-    place-items: center;
     min-height: 100dvh;
     overflow: hidden;
 }
 
-/* Caja con la misma proporción que la imagen de fondo, siempre contenida y centrada en el viewport.
-   Todo lo que se posicione dentro (en %) queda pegado al dibujo en cualquier pantalla. */
+/* Caja con la proporción de la imagen, fija y centrada en el viewport, que la cubre por completo
+   (misma geometría que background-size: cover). Las capas-botón de 1920x1080 coinciden
+   exactamente con el fondo en cualquier tamaño de ventana. */
+/* Caja con la proporción de la imagen, contenida por completo dentro del viewport y centrada.
+   Lleva la imagen nítida completa y es la referencia de las capas-botón. */
 .scene {
-    position: relative;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
     width: min(100%, calc(100dvh * var(--scene-w) / var(--scene-h)));
     aspect-ratio: var(--scene-w) / var(--scene-h);
+    background-image: var(--page-bg-image, none);
+    background-size: contain;
+    background-position: center center;
+    background-repeat: no-repeat;
 }
 
-.scene__nav { position: absolute; inset: 0; }
-
+.scene__nav,
 .scene__item {
     position: absolute;
-    left: var(--x);
-    top: var(--y);
-    width: var(--w);
-    translate: -50% -50%;
+    inset: 0;
+    pointer-events: none; /* la capa no captura clics: solo la zona del botón (ver ::after) */
 }
 
-/* AJUSTAR: centro (x, y) y ancho (w) de cada botón, en % de la escena */
-.scene__item--1 { --x: 24%; --y: 72%; --w: 20%; --delay: 0s; }
-.scene__item--2 { --x: 50%; --y: 72%; --w: 20%; --delay: -1.6s; }
-.scene__item--3 { --x: 76%; --y: 72%; --w: 20%; --delay: -3.2s; }
+/* Rectángulo de cada botón (en % de la escena).
+   scene-buttons.js lo reemplaza por la medida real del PNG; esto es solo el respaldo. */
+.scene__item--1 { --bx: 10%; --by: 55%; --bw: 22%; --bh: 30%; }
+.scene__item--2 { --bx: 39%; --by: 55%; --bw: 22%; --bh: 30%; }
+.scene__item--3 { --bx: 68%; --by: 55%; --bw: 22%; --bh: 30%; }
 
 .scene-btn {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
+    height: 100%;
     padding: 0;
     border: 0;
-    border-radius: var(--radius);
     background: none;
     color: inherit;
     text-decoration: none;
-    cursor: pointer;
+    pointer-events: none;
     -webkit-tap-highlight-color: transparent;
 }
-.scene-btn[aria-disabled="true"] { cursor: default; }
-.scene-btn:focus-visible { outline-offset: 6px; }
 
+/* Zona de clic, hover y foco: solo el rectángulo del botón */
+.scene-btn::after {
+    content: "";
+    position: absolute;
+    left: var(--bx);
+    top: var(--by);
+    width: var(--bw);
+    height: var(--bh);
+    pointer-events: auto;
+    cursor: pointer;
+}
+.scene-btn[aria-disabled="true"]::after { cursor: default; }
+
+/* El anillo de foco rodea al botón, no a toda la escena */
+.scene-btn:focus-visible { outline: none; }
+.scene-btn:focus-visible::after {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: var(--radius);
+}
+
+/* Capa de 1920x1080 sobre el fondo. Quieta en reposo; escala desde el centro de su botón. */
 .scene-btn__art {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
+    pointer-events: none;
     user-select: none;
     -webkit-user-drag: none;
-    animation: scene-float 5s ease-in-out var(--delay, 0s) infinite;
-    transition: scale 0.25s ease, filter 0.25s ease;
+    transform-origin: calc(var(--bx) + var(--bw) / 2) calc(var(--by) + var(--bh) / 2);
+    transition: scale 0.12s ease-out;
 }
 
-.scene-btn:focus-visible .scene-btn__art {
-    scale: 1.06;
-    filter: drop-shadow(0 0.5rem 0.9rem rgb(0 0 0 / 0.35));
-}
-.scene-btn:active .scene-btn__art { scale: 0.98; }
+.scene-btn:focus-visible .scene-btn__art { scale: 1.05; }
 
 @media (hover: hover) {
-    .scene-btn:hover .scene-btn__art {
-        scale: 1.06;
-        filter: drop-shadow(0 0.5rem 0.9rem rgb(0 0 0 / 0.35));
-    }
-}
-
-@keyframes scene-float {
-    0%, 100% { translate: 0 0; }
-    50%      { translate: 0 -4%; }
+    .scene-btn:hover .scene-btn__art { scale: 1.05; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .scene-btn__art { animation: none; }
-    .scene-btn:hover .scene-btn__art,
-    .scene-btn:focus-visible .scene-btn__art,
-    .scene-btn:active .scene-btn__art { scale: 1; }
+    .scene-btn__art { transition: none; }
 }
 
 /* Control de regreso (pantalla de dibujos): chico, en la esquina, semitransparente */
