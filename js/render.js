@@ -45,6 +45,7 @@ function linkButton(label, url, variant = "") {
 }
 
 export function initRender() {
+    renderedFilter = undefined;
     const filtersEl = $("#filters");
     if (filtersEl) filtersEl.replaceChildren(...categories().map(filterButton));
 }

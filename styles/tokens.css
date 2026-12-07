@@ -24,12 +24,10 @@
     --nav-h: 4rem;
     --ease: 0.18s ease;
 
-    /* Fondos por vista (rutas relativas a este archivo: styles/) */
+    
     --bg-home-image: url("../assets/drawings/primera pantalla/fondo de pantalla.png");
     --bg-dibujos-image: url("../assets/drawings/pantalla dibujos/fondo dibujos.png");
-    --bg-subpage-image: none; /* proyectos, sobre-mi, contacto: poné acá su fondo si querés uno */
-
-    /* Color sólido de respaldo (idealmente igual al color predominante de cada imagen) */
+    --bg-subpage-image: none; 
     --bg-home-color: var(--bg);
     --bg-dibujos-color: var(--bg);
     --bg-subpage-color: var(--bg);
@@ -51,13 +49,18 @@
     --ink: #efeae0;
 }
 
-/* Variables activas según la clase del <body> de cada vista */
+
+.page--home,
+.page--dibujos {
+    --page-bg-size: cover;        
+    --page-bg-filter: blur(28px) brightness(0.92);
+    --page-bg-scale: 1.15;       
+}
+
 .page--home {
     --page-bg-image: var(--bg-home-image);
     --page-bg-color: var(--bg-home-color);
-    --page-bg-size: cover;        /* solo para la capa de relleno desenfocada */
-    --page-bg-filter: blur(28px) brightness(0.92);
-    --page-bg-scale: 1.15;        /* oculta los bordes difuminados */
+    
     --scene-w: 1920;
     --scene-h: 1080;
 }
@@ -65,10 +68,7 @@
 .page--dibujos {
     --page-bg-image: var(--bg-dibujos-image);
     --page-bg-color: var(--bg-dibujos-color);
-    --page-bg-size: cover;
-    --page-bg-filter: blur(28px) brightness(0.92);
-    --page-bg-scale: 1.15;
-    --scene-w: 1920;              /* AJUSTAR si fondo dibujos.png tiene otra proporción */
+    --scene-w: 1920;              
     --scene-h: 1080;
 }
 

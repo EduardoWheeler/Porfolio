@@ -1,5 +1,3 @@
-// Rutas resueltas contra este módulo (data/), así funcionan desde cualquier página
-// y los espacios se codifican solos (%20).
 const ROOT = new URL("../assets/drawings/", import.meta.url);
 const asset = (folder, file) => new URL(`${folder}/${file}`, ROOT).href;
 

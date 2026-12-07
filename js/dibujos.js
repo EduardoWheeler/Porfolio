@@ -1,5 +1,6 @@
 import { drawings } from "../data/drawings.js";
 import { createStage } from "./webgpu-viewer.js";
+import { bindGalleryInput } from "./gallery-input.js";
 
 const $ = id => document.getElementById(id);
 const els = {
@@ -16,7 +17,7 @@ const els = {
     status: $("status"),
 };
 
-const wrap = (i, n) => (i + n) % n;
+const wrap = (i, n) => (((i % n) + n) % n);
 const coverId = i => `c:${i}`;
 const photoId = (d, k) => `p:${d}:${k}`;
 const shift = () => Math.round(Math.min(window.innerWidth * 0.14, 180));
@@ -87,6 +88,7 @@ function openDrawing() {
     if (state.level !== "covers") return;
     const d = state.drawing;
     const photos = drawings[d].photos;
+    if (!Array.isArray(photos) || photos.length === 0) return;
     keepPhotos(d);
     photos.forEach((url, k) => stage.register(photoId(d, k), url));
     state.level = "photos";
@@ -135,6 +137,7 @@ function stepPhoto(delta) {
     const d = state.drawing;
     const nextIdx = wrap(state.order[0] + delta, n);
     const r = state.order.indexOf(nextIdx);
+    if (r < 1) return;
     const outgoing = state.order[0];
     [state.order[0], state.order[r]] = [nextIdx, outgoing];
 
@@ -147,44 +150,18 @@ function stepPhoto(delta) {
 const step = delta => (state.level === "covers" ? stepCover(delta) : stepPhoto(delta));
 
 function bindEvents() {
-    els.prev.addEventListener("click", () => step(-1));
-    els.next.addEventListener("click", () => step(1));
-    els.back.addEventListener("click", closeDrawing);
-    els.thumbs.addEventListener("click", event => {
-        const button = event.target.closest("[data-rank]");
-        if (button) selectRank(Number(button.dataset.rank));
+    bindGalleryInput({
+        els,
+        getLevel: () => state.level,
+        onStep: step,
+        onCloseDrawing: closeDrawing,
+        onOpenDrawing: openDrawing,
+        onSelectRank: selectRank,
+        onDestroy: () => {
+            if (releasing) { clearTimeout(releasing.timer); releasing = null; }
+            stage?.destroy();
+        },
     });
-    document.addEventListener("keydown", event => {
-        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-        if (event.key === "ArrowRight") step(1);
-        else if (event.key === "ArrowLeft") step(-1);
-        else if (event.key === "Escape" && state.level === "photos") closeDrawing();
-        else return;
-        event.preventDefault();
-    });
-
-    let start = null;
-    let swiped = false;
-    document.addEventListener("pointerdown", event => {
-        if (event.target.closest(".gallery__controls, .back-link")) return;
-        if (event.pointerType === "mouse" && event.button !== 0) return;
-        start = { x: event.clientX, y: event.clientY };
-        swiped = false;
-    });
-    document.addEventListener("pointerup", event => {
-        if (!start) return;
-        const dx = event.clientX - start.x;
-        const dy = event.clientY - start.y;
-        start = null;
-        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-            swiped = true;
-            setTimeout(() => { swiped = false; }, 60);
-            step(dx < 0 ? 1 : -1);
-        }
-    });
-    document.addEventListener("pointercancel", () => { start = null; });
-    els.open.addEventListener("click", () => { if (!swiped) openDrawing(); });
-    window.addEventListener("pagehide", () => stage?.destroy());
 }
 
 async function init() {
