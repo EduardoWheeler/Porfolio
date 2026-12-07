@@ -19,14 +19,11 @@ const els = {
 const wrap = (i, n) => (i + n) % n;
 const coverId = i => `c:${i}`;
 const photoId = (d, k) => `p:${d}:${k}`;
-const shift = () => Math.round(Math.min(window.innerWidth * 0.08, 120));   // desplazamiento lateral base
+const shift = () => Math.round(Math.min(window.innerWidth * 0.14, 180));
 
-// order[0] = foto activa (slot principal); order[r] = foto en el slot r - 1 de la tira
 const state = { level: "covers", drawing: 0, order: [] };
 let stage;
 let releasing = null;
-
-/* ---------- UI ---------- */
 
 function updateUI() {
     const covers = state.level === "covers";
@@ -35,7 +32,7 @@ function updateUI() {
         ? `Portada ${state.drawing + 1} de ${drawings.length}`
         : `${d.title} · foto ${state.order[0] + 1} de ${d.photos.length}`;
 
-    els.body.dataset.level = state.level;      // cambia el layout y desenfoca el fondo
+    els.body.dataset.level = state.level;
     els.open.hidden = !covers;
     els.back.hidden = covers;
     els.open.setAttribute("aria-label", `Abrir ${d.title}`);
@@ -61,8 +58,6 @@ function labelThumbs() {
         button.setAttribute("aria-label", `Ver foto ${state.order[r + 1] + 1} de ${n}`));
 }
 
-/* ---------- Memoria: las fotos de una carpeta se cargan al abrirla y se liberan al salir ---------- */
-
 function flushRelease() {
     if (!releasing) return;
     clearTimeout(releasing.timer);
@@ -72,7 +67,7 @@ function flushRelease() {
 
 function scheduleRelease(drawing) {
     flushRelease();
-    releasing = { drawing, timer: setTimeout(flushRelease, 1800) };
+    releasing = { drawing, timer: setTimeout(flushRelease, 800) };
 }
 
 function keepPhotos(drawing) {
@@ -80,36 +75,30 @@ function keepPhotos(drawing) {
     else flushRelease();
 }
 
-/* ---------- Nivel 1: portadas ---------- */
-
 function stepCover(delta) {
     const from = state.drawing;
     state.drawing = wrap(from + delta, drawings.length);
-    stage.place(coverId(from), null, { hide: true, dx: -delta * shift() });   // sale hacia la izquierda (siguiente)
-    stage.place(coverId(state.drawing), els.main, { dx: delta * shift() });   // entra desde la derecha
+    stage.place(coverId(from), null, { hide: true, dx: -delta * shift() });
+    stage.place(coverId(state.drawing), els.main, { dx: delta * shift() });
     updateUI();
 }
-
-/* ---------- Nivel 2: fotos de la carpeta ---------- */
 
 function openDrawing() {
     if (state.level !== "covers") return;
     const d = state.drawing;
     const photos = drawings[d].photos;
-
     keepPhotos(d);
     photos.forEach((url, k) => stage.register(photoId(d, k), url));
     state.level = "photos";
     state.order = photos.map((_, k) => k);
     buildThumbs(photos.length - 1);
     labelThumbs();
-    updateUI();                                       // el layout cambia aquí; los slots ya están en su nueva posición
+    updateUI();
 
-    // La portada se desliza a la izquierda mientras se desvanece; las fotos van apareciendo
-    stage.place(coverId(d), els.main, { hide: true });
+    stage.place(coverId(d), null, { hide: true, instant: true });
     state.order.forEach((k, r) => {
         const slot = r === 0 ? els.main : els.thumbs.children[r - 1];
-        stage.place(photoId(d, k), slot, { dx: shift() * (r === 0 ? 1 : 1.5), delay: r === 0 ? 0 : 180 + r * 80 });
+        stage.place(photoId(d, k), slot, { instant: true });
     });
     els.back.focus({ preventScroll: true });
 }
@@ -118,20 +107,15 @@ function closeDrawing() {
     if (state.level !== "photos") return;
     const d = state.drawing;
     const order = state.order;
-
     state.level = "covers";
-    updateUI();                                       // el slot principal vuelve al centro
+    updateUI();
 
-    order.forEach((k, r) => {
-        if (r === 0) stage.place(photoId(d, k), els.main, { hide: true });
-        else stage.place(photoId(d, k), null, { hide: true, dx: shift(), delay: r * 40 });
-    });
-    stage.place(coverId(d), els.main, { dx: -shift() * 2 });   // la portada vuelve desde la izquierda
+    order.forEach(k => stage.place(photoId(d, k), null, { hide: true, instant: true }));
+    stage.place(coverId(d), els.main, { instant: true });
     scheduleRelease(d);
     els.open.focus({ preventScroll: true });
 }
 
-// Intercambia la foto activa con la de la tira en la posición r: solo se mueven dos planos
 function selectRank(r) {
     const order = state.order;
     if (state.level !== "photos" || r < 1 || r >= order.length) return;
@@ -139,7 +123,6 @@ function selectRank(r) {
     const outgoing = order[0];
     const incoming = order[r];
     [order[0], order[r]] = [incoming, outgoing];
-
     stage.place(photoId(d, incoming), els.main);
     stage.place(photoId(d, outgoing), els.thumbs.children[r - 1]);
     labelThumbs();
@@ -149,12 +132,19 @@ function selectRank(r) {
 function stepPhoto(delta) {
     const n = state.order.length;
     if (n < 2) return;
-    selectRank(state.order.indexOf(wrap(state.order[0] + delta, n)));
+    const d = state.drawing;
+    const nextIdx = wrap(state.order[0] + delta, n);
+    const r = state.order.indexOf(nextIdx);
+    const outgoing = state.order[0];
+    [state.order[0], state.order[r]] = [nextIdx, outgoing];
+
+    stage.place(photoId(d, outgoing), els.thumbs.children[r - 1], { dx: -delta * shift() });
+    stage.place(photoId(d, nextIdx), els.main, { dx: delta * shift() });
+    labelThumbs();
+    updateUI();
 }
 
 const step = delta => (state.level === "covers" ? stepCover(delta) : stepPhoto(delta));
-
-/* ---------- Eventos ---------- */
 
 function bindEvents() {
     els.prev.addEventListener("click", () => step(-1));
@@ -164,7 +154,6 @@ function bindEvents() {
         const button = event.target.closest("[data-rank]");
         if (button) selectRank(Number(button.dataset.rank));
     });
-
     document.addEventListener("keydown", event => {
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
         if (event.key === "ArrowRight") step(1);
@@ -174,7 +163,6 @@ function bindEvents() {
         event.preventDefault();
     });
 
-    // Swipe horizontal; el click que sigue a un swipe no abre la carpeta
     let start = null;
     let swiped = false;
     document.addEventListener("pointerdown", event => {
@@ -195,7 +183,6 @@ function bindEvents() {
         }
     });
     document.addEventListener("pointercancel", () => { start = null; });
-
     els.open.addEventListener("click", () => { if (!swiped) openDrawing(); });
     window.addEventListener("pagehide", () => stage?.destroy());
 }
@@ -205,7 +192,7 @@ async function init() {
     drawings.forEach((d, i) => stage.register(coverId(i), d.cover));
     bindEvents();
     updateUI();
-    stage.place(coverId(0), els.main, { dx: shift() });   // entrada suave de la primera portada
+    stage.place(coverId(0), els.main, { dx: shift() });
 }
 
 init();

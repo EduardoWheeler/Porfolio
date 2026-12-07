@@ -1,32 +1,12 @@
-/* Escenario persistente: una sola escena WebGPU con un "plano" por imagen.
- * Los planos siguen a "slots" del DOM (elementos que solo reservan el espacio) y, al cambiar
- * de slot, se interpolan en posición, tamaño y opacidad con una leve deformación orgánica.
- * Sin WebGPU, sin contexto seguro o con prefers-reduced-motion se usa un <img> por plano
- * posicionado por CSS: misma API, sin errores en consola.
- *
- *   const stage = await createStage({ canvas, layer });
- *   stage.register(id, url);                          // carga perezosa
- *   stage.place(id, slotEl, { delay, dx, hide, instant });
- *   stage.remove(id);                                 // libera memoria
- *
- * place(id, slot, opts):
- *   slot  Element → el plano viaja hasta ese slot. null → se oculta.
- *   dx    px. Al aparecer desde oculto, arranca a slot + dx; al ocultarse sin slot, termina en actual + dx.
- *   hide  true → viaja hacia el slot (si hay) mientras se desvanece.
- */
-
 const MAX_DPR = 2;
-const MAX_SIDE = 1800;       // lado máximo de textura: nítido sin gastar memoria de más
-const DURATION = 900;        // ms, suave y sin rebotes
-
-/* ---------- Utilidades ---------- */
+const MAX_SIDE = 1800;
+const DURATION = 260;
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const lerp = (a, b, t) => a + (b - a) * t;
-const ease = t => 0.5 - 0.5 * Math.cos(Math.PI * t);   // easeInOutSine
+const ease = t => 1 - Math.pow(1 - t, 3);
 const rectOf = el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
 
-// Caja de la imagen dentro del slot, encuadre "contain" (sin recortar ni estirar)
 function fit(slot, aspect) {
     const r = rectOf(slot);
     let w = r.w;
@@ -35,16 +15,12 @@ function fit(slot, aspect) {
     return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h };
 }
 
-/* ---------- Shader ---------- */
-
 const WGSL = /* wgsl */ `
 struct Plane {
-    rect: vec4f,      // x, y, w, h en px CSS
-    view: vec2f,      // tamaño del viewport en px CSS
+    rect: vec4f,
+    view: vec2f,
     opacity: f32,
-    warp: f32,        // amplitud de la deformación (0 en reposo)
-    seed: f32,
-    dir: f32,         // sentido del movimiento horizontal (-1 / 1)
+    pad: f32,
 };
 
 @group(0) @binding(0) var<uniform> P: Plane;
@@ -70,60 +46,20 @@ fn vs(@builtin(vertex_index) i: u32) -> VOut {
     return o;
 }
 
-fn hash(p: vec2f) -> f32 {
-    var q = fract(p * vec2f(123.34, 456.21));
-    q += dot(q, q + 45.32);
-    return fract(q.x * q.y);
-}
-
-fn vnoise(p: vec2f) -> f32 {
-    let i = floor(p);
-    let f = fract(p);
-    let u = f * f * (3.0 - 2.0 * f);
-    return mix(
-        mix(hash(i), hash(i + vec2f(1.0, 0.0)), u.x),
-        mix(hash(i + vec2f(0.0, 1.0)), hash(i + vec2f(1.0, 1.0)), u.x),
-        u.y
-    );
-}
-
-fn fbm(p: vec2f) -> f32 {
-    var v = 0.0;
-    var amp = 0.5;
-    var q = p;
-    for (var k = 0; k < 3; k++) {
-        v += amp * vnoise(q);
-        q = q * 2.03 + vec2f(17.1, 9.2);
-        amp *= 0.5;
-    }
-    return v / 0.875;
-}
-
 @fragment
 fn fs(in: VOut) -> @location(0) vec4f {
-    let s = vec2f(P.seed, P.seed * 0.61);
-    let n = vec2f(fbm(in.uv * 3.0 + s), fbm(in.uv * 3.0 + s + vec2f(5.2, 1.3))) - 0.5;
-    let lean = (in.uv.y - 0.5) * P.dir * 0.5;
-    let uv = in.uv + (n * 1.4 + vec2f(lean, 0.0)) * P.warp;
-
-    let c = textureSample(tex, samp, clamp(uv, vec2f(0.0), vec2f(1.0)));
-
-    // Borde apenas irregular mientras se mueve; en reposo es nítido
-    let edge = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
-    let mask = smoothstep(0.0, max(P.warp * 0.8, 0.0001), edge);
-    return c * (P.opacity * mask);
+    let c = textureSample(tex, samp, in.uv);
+    return c * P.opacity;
 }
 `;
-
-/* ---------- Backend WebGPU ---------- */
 
 async function createGpuBackend(canvas, { onLost }) {
     const adapter = await navigator.gpu.requestAdapter();
     if (!adapter) throw new Error("Sin adaptador");
     const device = await adapter.requestDevice();
-
     const context = canvas.getContext("webgpu");
     if (!context) { device.destroy(); throw new Error("Sin contexto"); }
+
     const format = navigator.gpu.getPreferredCanvasFormat();
     context.configure({ device, format, alphaMode: "premultiplied" });
 
@@ -141,11 +77,10 @@ async function createGpuBackend(canvas, { onLost }) {
     });
 
     const planes = new Map();
-    const uniforms = new Float32Array(12);
+    const uniforms = new Float32Array(8);
     let raf = 0;
     let destroyed = false;
 
-    /* Texturas con mipmaps (cada nivel se reescala con createImageBitmap) */
     async function uploadMips(bitmap, signal) {
         const levels = Math.floor(Math.log2(Math.max(bitmap.width, bitmap.height))) + 1;
         const texture = device.createTexture({
@@ -200,7 +135,6 @@ async function createGpuBackend(canvas, { onLost }) {
         }
     }
 
-    /* Render */
     function fitCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
         const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
@@ -212,7 +146,7 @@ async function createGpuBackend(canvas, { onLost }) {
         fitCanvas();
         const visible = [...planes.values()]
             .filter(p => p.ready && p.cur.o > 0.002)
-            .sort((a, b) => a.cur.w * a.cur.h - b.cur.w * b.cur.h);   // lo más grande queda arriba
+            .sort((a, b) => a.cur.w * a.cur.h - b.cur.w * b.cur.h);
 
         const encoder = device.createCommandEncoder();
         const pass = encoder.beginRenderPass({
@@ -228,7 +162,7 @@ async function createGpuBackend(canvas, { onLost }) {
             uniforms.set([
                 p.cur.x, p.cur.y, p.cur.w, p.cur.h,
                 canvas.clientWidth, canvas.clientHeight,
-                p.cur.o, p.warp, p.seed, p.tw?.dir ?? 0,
+                p.cur.o, 0,
             ]);
             device.queue.writeBuffer(p.ubo, 0, uniforms);
             pass.setBindGroup(0, p.bind);
@@ -244,14 +178,14 @@ async function createGpuBackend(canvas, { onLost }) {
         const t = clamp((now - tw.t0) / DURATION, 0, 1);
         const e = ease(t);
         p.cur = {
-            x: lerp(tw.from.x, tw.to.x, e), y: lerp(tw.from.y, tw.to.y, e),
-            w: lerp(tw.from.w, tw.to.w, e), h: lerp(tw.from.h, tw.to.h, e),
+            x: lerp(tw.from.x, tw.to.x, e),
+            y: lerp(tw.from.y, tw.to.y, e),
+            w: lerp(tw.from.w, tw.to.w, e),
+            h: lerp(tw.from.h, tw.to.h, e),
             o: lerp(tw.from.o, tw.to.o, e),
         };
-        p.warp = Math.sin(Math.PI * t) * tw.amp;
         if (t < 1) return true;
         p.cur = { ...tw.to };
-        p.warp = 0;
         p.tw = null;
         return false;
     }
@@ -266,29 +200,24 @@ async function createGpuBackend(canvas, { onLost }) {
 
     const kick = () => { if (!raf && !destroyed) raf = requestAnimationFrame(frame); };
 
-    /* Transición de un plano hacia su destino */
     function start(p) {
         const w = p.want;
         if (!w || !p.ready) return;
         const hide = Boolean(w.hide);
         const dx = w.dx ?? 0;
-        if (hide && p.cur.o < 0.01 && !p.tw) return;      // ya está oculto
-
+        if (hide && p.cur.o < 0.01 && !p.tw) return;
         const box = w.slot ? fit(w.slot, p.aspect) : { x: p.cur.x + dx, y: p.cur.y, w: p.cur.w, h: p.cur.h };
         const to = { ...box, o: hide ? 0 : 1 };
-        if (!hide && p.cur.o < 0.01) p.cur = { ...box, x: box.x + dx, o: 0 };   // aparece desde un costado
+        if (!hide && p.cur.o < 0.01) p.cur = { ...box, x: box.x + dx, o: 0 };
 
         const moved = Math.abs(to.x - p.cur.x) + Math.abs(to.y - p.cur.y)
             + Math.abs(to.w - p.cur.w) + Math.abs(to.h - p.cur.h) + Math.abs(to.o - p.cur.o) > 0.5;
-        if (!moved || w.instant) { p.cur = to; p.tw = null; p.warp = 0; kick(); return; }
+        if (!moved || w.instant) { p.cur = to; p.tw = null; kick(); return; }
 
-        const travel = Math.hypot(to.x - p.cur.x, to.y - p.cur.y);
         p.tw = {
             from: { ...p.cur },
             to,
             t0: performance.now() + (w.delay ?? 0),
-            amp: clamp(0.4 * travel / Math.max(1, canvas.clientWidth), 0.012, 0.085),
-            dir: Math.sign(to.x - p.cur.x) || 1,
         };
         kick();
     }
@@ -301,9 +230,8 @@ async function createGpuBackend(canvas, { onLost }) {
             const abort = new AbortController();
             const p = {
                 id, url, abort, ready: false, aspect: 1, texture: null, bind: null,
-                cur: { x: 0, y: 0, w: 0, h: 0, o: 0 }, tw: null, want: null, warp: 0,
-                seed: Math.random() * 40,
-                ubo: device.createBuffer({ size: 48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }),
+                cur: { x: 0, y: 0, w: 0, h: 0, o: 0 }, tw: null, want: null,
+                ubo: device.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }),
             };
             planes.set(id, p);
             loadTexture(url, abort.signal).then(({ texture, aspect }) => {
@@ -322,14 +250,12 @@ async function createGpuBackend(canvas, { onLost }) {
                 start(p);
             }).catch(() => {});
         },
-
         place(id, slot, opts) {
             const p = planes.get(id);
             if (!p) return;
             p.want = { slot, ...opts };
             start(p);
         },
-
         remove(id) {
             const p = planes.get(id);
             if (!p) return;
@@ -339,8 +265,6 @@ async function createGpuBackend(canvas, { onLost }) {
             planes.delete(id);
             kick();
         },
-
-        // Tras un resize: recalcula los destinos sin animar
         sync() {
             for (const p of planes.values()) {
                 if (!p.ready || !p.want?.slot || p.want.hide) continue;
@@ -350,7 +274,6 @@ async function createGpuBackend(canvas, { onLost }) {
             }
             kick();
         },
-
         destroy() {
             destroyed = true;
             cancelAnimationFrame(raf);
@@ -360,14 +283,12 @@ async function createGpuBackend(canvas, { onLost }) {
     };
 }
 
-/* ---------- Backend DOM (fallback) ---------- */
-
 function createDomBackend(layer, { reduced }) {
     const items = new Map();
 
     function box(item, r, o, animate, delay = 0) {
         const s = item.img.style;
-        s.transition = animate ? "" : "none";            // "" → usa la transición del CSS
+        s.transition = animate ? "" : "none";
         s.transitionDelay = animate ? `${delay}ms` : "0ms";
         s.width = `${r.w}px`;
         s.height = `${r.h}px`;
@@ -384,11 +305,10 @@ function createDomBackend(layer, { reduced }) {
         const hide = Boolean(w.hide);
         const dx = w.dx ?? 0;
         if (hide && item.o < 0.01) return;
-
         const target = w.slot ? rectOf(w.slot) : { ...item.rect, x: item.rect.x + dx };
         if (!hide && item.o < 0.01) {
-            box(item, { ...target, x: target.x + dx }, 0, false);   // parte desde un costado
-            void item.img.offsetWidth;                              // fuerza el estilo inicial
+            box(item, { ...target, x: target.x + dx }, 0, false);
+            void item.img.offsetWidth;
         }
         box(item, target, hide ? 0 : 1, animate, w.delay ?? 0);
     }
@@ -406,35 +326,29 @@ function createDomBackend(layer, { reduced }) {
             items.set(id, item);
             img.decode().then(() => { item.loaded = true; apply(item); }).catch(() => {});
         },
-
         place(id, slot, opts) {
             const item = items.get(id);
             if (!item) return;
             item.want = { slot, ...opts };
             apply(item);
         },
-
         remove(id) {
             items.get(id)?.img.remove();
             items.delete(id);
         },
-
         sync() {
             items.forEach(item => {
                 if (!item.loaded || !item.want?.slot || item.want.hide) return;
                 box(item, rectOf(item.want.slot), item.o, false);
             });
         },
-
         destroy() { items.forEach(item => item.img.remove()); items.clear(); },
     };
 }
 
-/* ---------- API pública ---------- */
-
 export async function createStage({ canvas, layer }) {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const registry = new Map();     // id → { url, want }: permite reconstruir si se pierde el dispositivo
+    const registry = new Map();
     let backend = null;
     let mode = "dom";
     let destroyed = false;
@@ -477,25 +391,21 @@ export async function createStage({ canvas, layer }) {
 
     return {
         get mode() { return mode; },
-
         register(id, url) {
             if (registry.has(id)) return;
             registry.set(id, { url, want: null });
             backend.register(id, url);
         },
-
         place(id, slot, opts = {}) {
             const entry = registry.get(id);
             if (!entry) return;
             entry.want = { slot, opts };
             backend.place(id, slot, opts);
         },
-
         remove(id) {
             registry.delete(id);
             backend.remove(id);
         },
-
         destroy() {
             destroyed = true;
             window.removeEventListener("resize", onResize);
