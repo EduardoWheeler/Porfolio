@@ -1,12 +1,14 @@
 import { drawings } from "../data/drawings.js";
-import { createViewer } from "./webgpu-viewer.js";
+import { createStage } from "./webgpu-viewer.js";
 
 const $ = id => document.getElementById(id);
 const els = {
-    viewer: $("viewer"),
-    frame: $("frame"),
-    stage: $("stage"),
+    body: document.body,
+    canvas: $("gl"),
+    layer: $("fallback"),
+    main: $("slot-main"),
     open: $("open"),
+    thumbs: $("thumbs"),
     back: $("back-to-covers"),
     prev: $("prev"),
     next: $("next"),
@@ -14,100 +16,143 @@ const els = {
     status: $("status"),
 };
 
-const state = { level: "covers", drawing: 0, photo: 0 };
-const wrap = (index, total) => (index + total) % total;
-const warmed = new Set();
-let viewer;
-let renderId = 0;
+const wrap = (i, n) => (i + n) % n;
+const coverId = i => `c:${i}`;
+const photoId = (d, k) => `p:${d}:${k}`;
+const shift = () => Math.round(Math.min(window.innerWidth * 0.08, 120));   // desplazamiento lateral base
 
-/* ---------- Datos del nivel actual ---------- */
-
-const list = () => (state.level === "covers" ? drawings.map(d => d.cover) : drawings[state.drawing].photos);
-const position = () => (state.level === "covers" ? state.drawing : state.photo);
-
-function current() {
-    const d = drawings[state.drawing];
-    if (state.level === "covers") {
-        return {
-            url: d.cover,
-            alt: `Portada de ${d.title}`,
-            counter: `Portada ${state.drawing + 1} de ${drawings.length}`,
-        };
-    }
-    const total = d.photos.length;
-    return {
-        url: d.photos[state.photo],
-        alt: `${d.title}, foto ${state.photo + 1} de ${total}`,
-        counter: `${d.title} · foto ${state.photo + 1} de ${total}`,
-    };
-}
+// order[0] = foto activa (slot principal); order[r] = foto en el slot r - 1 de la tira
+const state = { level: "covers", drawing: 0, order: [] };
+let stage;
+let releasing = null;
 
 /* ---------- UI ---------- */
 
-function updateUI({ counter }) {
+function updateUI() {
     const covers = state.level === "covers";
-    const title = drawings[state.drawing].title;
-    els.viewer.dataset.level = state.level;
+    const d = drawings[state.drawing];
+    const text = covers
+        ? `Portada ${state.drawing + 1} de ${drawings.length}`
+        : `${d.title} · foto ${state.order[0] + 1} de ${d.photos.length}`;
+
+    els.body.dataset.level = state.level;      // cambia el layout y desenfoca el fondo
     els.open.hidden = !covers;
     els.back.hidden = covers;
-    els.open.setAttribute("aria-label", `Abrir ${title}`);
-    els.open.title = `Abrir ${title}`;
+    els.open.setAttribute("aria-label", `Abrir ${d.title}`);
     els.prev.setAttribute("aria-label", covers ? "Portada anterior" : "Foto anterior");
     els.next.setAttribute("aria-label", covers ? "Portada siguiente" : "Foto siguiente");
-    els.counter.textContent = counter;
+    els.counter.textContent = text;
+    els.status.textContent = covers ? `${text}: ${d.title}` : text;
 }
 
-function warm(url) {
-    if (warmed.has(url)) return;
-    warmed.add(url);
-    const image = new Image();
-    image.decoding = "async";
-    image.src = url;
+function buildThumbs(count) {
+    els.thumbs.replaceChildren(...Array.from({ length: count }, (_, r) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "slot slot--thumb";
+        button.dataset.rank = String(r + 1);
+        return button;
+    }));
 }
 
-function warmNeighbors() {
-    const urls = list();
-    [1, -1].forEach(delta => warm(urls[wrap(position() + delta, urls.length)]));
+function labelThumbs() {
+    const n = state.order.length;
+    [...els.thumbs.children].forEach((button, r) =>
+        button.setAttribute("aria-label", `Ver foto ${state.order[r + 1] + 1} de ${n}`));
 }
 
-async function render({ direction = 1, instant = false } = {}) {
-    const slide = current();
-    const id = ++renderId;
-    updateUI(slide);
-    try {
-        await viewer.show(slide.url, { direction, instant, alt: slide.alt });
-        if (id !== renderId) return;
-        els.stage.removeAttribute("data-error");
-        els.status.textContent = slide.alt;
-        warmNeighbors();
-    } catch {
-        if (id !== renderId) return;
-        els.stage.setAttribute("data-error", "");
-        els.status.textContent = "No se pudo cargar la imagen.";
-    }
+/* ---------- Memoria: las fotos de una carpeta se cargan al abrirla y se liberan al salir ---------- */
+
+function flushRelease() {
+    if (!releasing) return;
+    clearTimeout(releasing.timer);
+    drawings[releasing.drawing].photos.forEach((_, k) => stage.remove(photoId(releasing.drawing, k)));
+    releasing = null;
 }
 
-/* ---------- Navegación ---------- */
-
-function step(delta) {
-    const total = list().length;
-    if (state.level === "covers") state.drawing = wrap(state.drawing + delta, total);
-    else state.photo = wrap(state.photo + delta, total);
-    render({ direction: delta });
+function scheduleRelease(drawing) {
+    flushRelease();
+    releasing = { drawing, timer: setTimeout(flushRelease, 1800) };
 }
+
+function keepPhotos(drawing) {
+    if (releasing?.drawing === drawing) { clearTimeout(releasing.timer); releasing = null; }
+    else flushRelease();
+}
+
+/* ---------- Nivel 1: portadas ---------- */
+
+function stepCover(delta) {
+    const from = state.drawing;
+    state.drawing = wrap(from + delta, drawings.length);
+    stage.place(coverId(from), null, { hide: true, dx: -delta * shift() });   // sale hacia la izquierda (siguiente)
+    stage.place(coverId(state.drawing), els.main, { dx: delta * shift() });   // entra desde la derecha
+    updateUI();
+}
+
+/* ---------- Nivel 2: fotos de la carpeta ---------- */
 
 function openDrawing() {
+    if (state.level !== "covers") return;
+    const d = state.drawing;
+    const photos = drawings[d].photos;
+
+    keepPhotos(d);
+    photos.forEach((url, k) => stage.register(photoId(d, k), url));
     state.level = "photos";
-    state.photo = 0;
-    render({ direction: 1 });
-    els.back.focus();
+    state.order = photos.map((_, k) => k);
+    buildThumbs(photos.length - 1);
+    labelThumbs();
+    updateUI();                                       // el layout cambia aquí; los slots ya están en su nueva posición
+
+    // La portada se desliza a la izquierda mientras se desvanece; las fotos van apareciendo
+    stage.place(coverId(d), els.main, { hide: true });
+    state.order.forEach((k, r) => {
+        const slot = r === 0 ? els.main : els.thumbs.children[r - 1];
+        stage.place(photoId(d, k), slot, { dx: shift() * (r === 0 ? 1 : 1.5), delay: r === 0 ? 0 : 180 + r * 80 });
+    });
+    els.back.focus({ preventScroll: true });
 }
 
 function closeDrawing() {
+    if (state.level !== "photos") return;
+    const d = state.drawing;
+    const order = state.order;
+
     state.level = "covers";
-    render({ direction: -1 });
-    els.open.focus();
+    updateUI();                                       // el slot principal vuelve al centro
+
+    order.forEach((k, r) => {
+        if (r === 0) stage.place(photoId(d, k), els.main, { hide: true });
+        else stage.place(photoId(d, k), null, { hide: true, dx: shift(), delay: r * 40 });
+    });
+    stage.place(coverId(d), els.main, { dx: -shift() * 2 });   // la portada vuelve desde la izquierda
+    scheduleRelease(d);
+    els.open.focus({ preventScroll: true });
 }
+
+// Intercambia la foto activa con la de la tira en la posición r: solo se mueven dos planos
+function selectRank(r) {
+    const order = state.order;
+    if (state.level !== "photos" || r < 1 || r >= order.length) return;
+    const d = state.drawing;
+    const outgoing = order[0];
+    const incoming = order[r];
+    [order[0], order[r]] = [incoming, outgoing];
+
+    stage.place(photoId(d, incoming), els.main);
+    stage.place(photoId(d, outgoing), els.thumbs.children[r - 1]);
+    labelThumbs();
+    updateUI();
+}
+
+function stepPhoto(delta) {
+    const n = state.order.length;
+    if (n < 2) return;
+    selectRank(state.order.indexOf(wrap(state.order[0] + delta, n)));
+}
+
+const step = delta => (state.level === "covers" ? stepCover(delta) : stepPhoto(delta));
 
 /* ---------- Eventos ---------- */
 
@@ -115,6 +160,10 @@ function bindEvents() {
     els.prev.addEventListener("click", () => step(-1));
     els.next.addEventListener("click", () => step(1));
     els.back.addEventListener("click", closeDrawing);
+    els.thumbs.addEventListener("click", event => {
+        const button = event.target.closest("[data-rank]");
+        if (button) selectRank(Number(button.dataset.rank));
+    });
 
     document.addEventListener("keydown", event => {
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -125,15 +174,16 @@ function bindEvents() {
         event.preventDefault();
     });
 
-    // Swipe horizontal (táctil y mouse); el click posterior a un swipe no abre la carpeta
+    // Swipe horizontal; el click que sigue a un swipe no abre la carpeta
     let start = null;
     let swiped = false;
-    els.frame.addEventListener("pointerdown", event => {
+    document.addEventListener("pointerdown", event => {
+        if (event.target.closest(".gallery__controls, .back-link")) return;
         if (event.pointerType === "mouse" && event.button !== 0) return;
         start = { x: event.clientX, y: event.clientY };
         swiped = false;
     });
-    els.frame.addEventListener("pointerup", event => {
+    document.addEventListener("pointerup", event => {
         if (!start) return;
         const dx = event.clientX - start.x;
         const dy = event.clientY - start.y;
@@ -144,16 +194,18 @@ function bindEvents() {
             step(dx < 0 ? 1 : -1);
         }
     });
-    els.frame.addEventListener("pointercancel", () => { start = null; });
+    document.addEventListener("pointercancel", () => { start = null; });
 
     els.open.addEventListener("click", () => { if (!swiped) openDrawing(); });
-    window.addEventListener("pagehide", () => viewer?.destroy());
+    window.addEventListener("pagehide", () => stage?.destroy());
 }
 
 async function init() {
-    viewer = await createViewer(els.stage, { fit: els.stage.dataset.fit ?? "contain" });
+    stage = await createStage({ canvas: els.canvas, layer: els.layer });
+    drawings.forEach((d, i) => stage.register(coverId(i), d.cover));
     bindEvents();
-    render({ instant: true });
+    updateUI();
+    stage.place(coverId(0), els.main, { dx: shift() });   // entrada suave de la primera portada
 }
 
 init();

@@ -1,76 +1,71 @@
-/* Visor de dibujos (pages/dibujos.html) */
+/* Galería de dibujos (pages/dibujos.html): escenario persistente, sin marcos ni paneles */
 
-.viewer [hidden] { display: none !important; }
+.page--dibujos { touch-action: pan-y; }   /* el swipe horizontal llega como evento de puntero */
 
-.viewer {
-    --frame-ratio: 1.3333;                  /* proporción del escenario (ancho / alto) */
-    --frame-pad: clamp(0.4rem, 1.2vw, 0.9rem);
-    --frame-max-w: 62vw;                    /* AJUSTAR: ancho máximo del marco en escritorio */
-    --chrome-h: 13.5rem;                    /* alto reservado para controles y márgenes */
+/* Fondo ilustrado: se desenfoca un poco al entrar a una carpeta */
+.page--dibujos .scene { transition: filter 0.9s ease, scale 0.9s ease; }
+.page--dibujos[data-level="photos"] .scene { filter: blur(6px); scale: 1.03; }
 
+/* Capas de dibujo: WebGPU (canvas) o fallback (<img>); solo una está visible */
+.gallery__canvas,
+.gallery__fallback {
     position: fixed;
     inset: 0;
     z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4rem 1rem;                     /* deja libre el botón "Volver al inicio" */
-    pointer-events: none;
-}
-
-@media (max-width: 700px), (max-aspect-ratio: 1/1) {
-    .viewer { --frame-max-w: 94vw; }
-}
-
-.viewer__panel {
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-    width: min(
-        var(--frame-max-w),
-        calc((100dvh - var(--chrome-h)) * var(--frame-ratio) + 2 * var(--frame-pad))
-    );
-}
-
-.viewer__frame {
-    padding: var(--frame-pad);
-    border: 2px solid var(--text);
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--surface) 86%, transparent);
-    backdrop-filter: blur(6px);
-    box-shadow: 0 1.2rem 2.8rem rgb(0 0 0 / 0.3);
-    pointer-events: auto;
-}
-
-.viewer__stage {
-    position: relative;
-    aspect-ratio: var(--frame-ratio);
-    overflow: hidden;
-    border-radius: 3px;
-    background: color-mix(in srgb, var(--text) 8%, transparent);
-    touch-action: pan-y;                    /* el swipe horizontal llega como evento de puntero */
-}
-
-.viewer__canvas,
-.viewer__img {
-    position: absolute;
-    inset: 0;
-    display: block;
     width: 100%;
     height: 100%;
+    pointer-events: none;
+}
+.gallery__fallback { overflow: hidden; }
+.gallery__fallback img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    object-fit: contain;
+    opacity: 0;
     user-select: none;
     -webkit-user-drag: none;
+    transition:
+        translate 0.9s ease-in-out,
+        width 0.9s ease-in-out,
+        height 0.9s ease-in-out,
+        opacity 0.8s ease-in-out;
 }
 
-.viewer__img {
-    transition: opacity 0.28s ease, transform 0.28s ease;
+/* Capa de slots y controles */
+.gallery {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
 }
-.viewer__img.is-swapping {
-    opacity: 0;
-    transform: scale(0.985);
-}
+.gallery [hidden] { display: none !important; }
 
-.viewer__open {
+/* Slots: solo reservan espacio y reciben clics; las imágenes las dibuja el escenario */
+.slot {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.slot:focus-visible,
+.slot__hit:focus-visible { outline: 3px solid var(--accent); outline-offset: -4px; }
+
+.slot--main {
+    left: 50%;
+    top: calc(50% - 1.75rem);
+    width: min(90vw, 78dvh);
+    height: min(68dvh, 90vw);
+    translate: -50% -50%;
+    cursor: default;
+}
+.slot__hit {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -80,41 +75,90 @@
     background: transparent;
     cursor: pointer;
 }
-.viewer__open:focus-visible { outline: 3px solid var(--accent); outline-offset: -6px; }
 
-.viewer__stage[data-error]::after {
-    content: "No se pudo cargar la imagen";
+/* Tira de fotos de la carpeta (solo nivel 2) */
+.thumbs {
     position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    color: var(--muted);
-    font: 600 1rem var(--font-display);
+    display: none;
+    pointer-events: none;
+}
+.page--dibujos[data-level="photos"] .thumbs { display: grid; }
+.slot--thumb {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
 }
 
-/* Controles */
-.viewer__controls {
+/* Pantallas anchas: foto principal a la izquierda, tira a la derecha */
+@media (min-aspect-ratio: 1/1) {
+    .page--dibujos[data-level="photos"] .slot--main {
+        left: 5vw;
+        top: calc(50% - 1.5rem);
+        width: 56vw;
+        height: min(72dvh, 44vw);
+        translate: 0 -50%;
+    }
+    .thumbs {
+        right: 4vw;
+        top: calc(50% - 1.5rem);
+        translate: 0 -50%;
+        width: 31vw;
+        max-height: 72dvh;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.6rem;
+    }
+}
+
+/* Celulares verticales: foto principal arriba, tira debajo */
+@media (max-aspect-ratio: 1/1) {
+    .page--dibujos[data-level="photos"] .slot--main {
+        left: 50%;
+        top: 4.5rem;
+        width: 92vw;
+        height: 46dvh;
+        translate: -50% 0;
+    }
+    .thumbs {
+        left: 4vw;
+        right: 4vw;
+        top: calc(4.5rem + 46dvh + 0.75rem);
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+    }
+}
+
+/* Controles: livianos, abajo al centro, sin tapar la composición */
+.gallery__controls {
+    position: absolute;
+    left: 50%;
+    bottom: max(0.9rem, env(safe-area-inset-bottom));
+    translate: -50% 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
+    width: max-content;
+    max-width: 94vw;
     pointer-events: auto;
 }
+.gallery__controls .icon-btn {
+    border-color: var(--text);
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    backdrop-filter: blur(6px);
+}
+.gallery__controls .icon-btn:hover { background: var(--text); color: var(--bg); }
 
-.viewer__controls .icon-btn { border-color: var(--text); }
-.viewer__controls .icon-btn:hover { background: var(--text); color: var(--bg); }
-
-.viewer__counter,
-.viewer__pill {
+.counter,
+.pill {
     padding: 0.4rem 0.9rem;
     border: 1.5px solid var(--text);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--surface) 82%, transparent);
-    backdrop-filter: blur(8px);
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    backdrop-filter: blur(6px);
     color: var(--text);
     font: 700 0.95rem/1.1 var(--font-display);
 }
-.viewer__counter { min-width: 9.5rem; text-align: center; }
-.viewer__pill { order: -1; transition: background var(--ease), color var(--ease); }
-.viewer__pill:hover { background: var(--text); color: var(--bg); }
+.counter { min-width: 9.5rem; text-align: center; }
+.pill { order: -1; transition: background var(--ease), color var(--ease); }
+.pill:hover { background: var(--text); color: var(--bg); }
