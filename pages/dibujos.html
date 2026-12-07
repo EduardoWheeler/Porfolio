@@ -7,7 +7,9 @@
     <link rel="stylesheet" href="../styles/tokens.css">
     <link rel="stylesheet" href="../styles/base.css">
     <link rel="stylesheet" href="../styles/scenes.css">
+    <link rel="stylesheet" href="../styles/dibujos-viewer.css">
     <script type="module" src="../js/theme-init.js"></script>
+    <script type="module" src="../js/dibujos.js"></script>
 </head>
 <body class="page page--dibujos">
     <a class="back-link" href="../index.html" aria-label="Volver al inicio">
@@ -16,8 +18,38 @@
         </svg>
         <span>Inicio</span>
     </a>
-    <main id="main" class="scene">
+
+    <main id="main">
         <h1 class="sr-only">Dibujos</h1>
+        <div class="scene" aria-hidden="true"></div>
+
+        <section id="viewer" class="viewer" aria-label="Galería de dibujos" data-level="covers">
+            <div class="viewer__panel">
+                <div id="frame" class="viewer__frame">
+                    <div id="stage" class="viewer__stage" data-fit="contain">
+                        <canvas class="viewer__canvas" role="img" aria-label="" hidden></canvas>
+                        <img class="viewer__img" alt="" hidden>
+                        <button id="open" class="viewer__open" type="button" aria-label="Abrir dibujo"></button>
+                    </div>
+                </div>
+
+                <div class="viewer__controls">
+                    <button id="back-to-covers" class="viewer__pill" type="button" hidden>← Portadas</button>
+                    <button id="prev" class="icon-btn" type="button" aria-label="Portada anterior">
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <p id="counter" class="viewer__counter"></p>
+                    <button id="next" class="icon-btn" type="button" aria-label="Portada siguiente">
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                            <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+        </section>
     </main>
 </body>
 </html>
