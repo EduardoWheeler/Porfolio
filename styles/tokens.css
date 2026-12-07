@@ -1,7 +1,6 @@
 :root {
     color-scheme: light;
     --bg: #f5f6f8;
-    --page-bg-image: url("../assets/drawings/primera pantalla/fondo de pantalla.png");
     --bg-scrim: rgb(245 246 248 / 0.42);
     --surface: #ffffff;
     --text: #121826;
@@ -24,6 +23,16 @@
     --maxw: 1160px;
     --nav-h: 4rem;
     --ease: 0.18s ease;
+
+    /* Fondos por vista (rutas relativas a este archivo: styles/) */
+    --bg-home-image: url("../assets/drawings/primera pantalla/fondo de pantalla.png");
+    --bg-dibujos-image: url("../assets/drawings/pantalla dibujos/fondo dibujos.png");
+    --bg-subpage-image: none; /* proyectos, sobre-mi, contacto: poné acá su fondo si querés uno */
+
+    /* Color sólido de respaldo en los márgenes libres (idealmente igual al borde de cada imagen) */
+    --bg-home-color: var(--bg);
+    --bg-dibujos-color: var(--bg);
+    --bg-subpage-color: var(--bg);
 }
 
 :root[data-theme="dark"] {
@@ -40,4 +49,24 @@
     --paper: #17181c;
     --paper-shadow: #07080a;
     --ink: #efeae0;
+}
+
+/* Variables activas según la clase del <body> de cada vista */
+.page--home {
+    --page-bg-image: var(--bg-home-image);
+    --page-bg-color: var(--bg-home-color);
+    --scene-w: 1920; /* AJUSTAR: ancho en px de fondo de pantalla.png */
+    --scene-h: 1080; /* AJUSTAR: alto en px de fondo de pantalla.png */
+}
+
+.page--dibujos {
+    --page-bg-image: var(--bg-dibujos-image);
+    --page-bg-color: var(--bg-dibujos-color);
+    --scene-w: 1920; /* AJUSTAR: ancho en px de fondo dibujos.png */
+    --scene-h: 1080; /* AJUSTAR: alto en px de fondo dibujos.png */
+}
+
+.page--sub {
+    --page-bg-image: var(--bg-subpage-image);
+    --page-bg-color: var(--bg-subpage-color);
 }

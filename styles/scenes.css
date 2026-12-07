@@ -1,0 +1,103 @@
+/* Escenas ilustradas: portada (index.html) y pantalla de dibujos (pages/dibujos.html) */
+
+.page--home,
+.page--dibujos {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    overflow: hidden;
+}
+
+/* Caja con la misma proporción que la imagen de fondo, siempre contenida y centrada en el viewport.
+   Todo lo que se posicione dentro (en %) queda pegado al dibujo en cualquier pantalla. */
+.scene {
+    position: relative;
+    width: min(100%, calc(100dvh * var(--scene-w) / var(--scene-h)));
+    aspect-ratio: var(--scene-w) / var(--scene-h);
+}
+
+.scene__nav { position: absolute; inset: 0; }
+
+.scene__item {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    translate: -50% -50%;
+}
+
+/* AJUSTAR: centro (x, y) y ancho (w) de cada botón, en % de la escena */
+.scene__item--1 { --x: 24%; --y: 72%; --w: 20%; --delay: 0s; }
+.scene__item--2 { --x: 50%; --y: 72%; --w: 20%; --delay: -1.6s; }
+.scene__item--3 { --x: 76%; --y: 72%; --w: 20%; --delay: -3.2s; }
+
+.scene-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.scene-btn[aria-disabled="true"] { cursor: default; }
+.scene-btn:focus-visible { outline-offset: 6px; }
+
+.scene-btn__art {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+    animation: scene-float 5s ease-in-out var(--delay, 0s) infinite;
+    transition: scale 0.25s ease, filter 0.25s ease;
+}
+
+.scene-btn:focus-visible .scene-btn__art {
+    scale: 1.06;
+    filter: drop-shadow(0 0.5rem 0.9rem rgb(0 0 0 / 0.35));
+}
+.scene-btn:active .scene-btn__art { scale: 0.98; }
+
+@media (hover: hover) {
+    .scene-btn:hover .scene-btn__art {
+        scale: 1.06;
+        filter: drop-shadow(0 0.5rem 0.9rem rgb(0 0 0 / 0.35));
+    }
+}
+
+@keyframes scene-float {
+    0%, 100% { translate: 0 0; }
+    50%      { translate: 0 -4%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scene-btn__art { animation: none; }
+    .scene-btn:hover .scene-btn__art,
+    .scene-btn:focus-visible .scene-btn__art,
+    .scene-btn:active .scene-btn__art { scale: 1; }
+}
+
+/* Control de regreso (pantalla de dibujos): chico, en la esquina, semitransparente */
+.back-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.9rem 0.5rem 0.7rem;
+    border: 1.5px solid var(--text);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    backdrop-filter: blur(8px);
+    color: var(--text);
+    font: 700 0.95rem/1 var(--font-display);
+    text-decoration: none;
+    transition: background var(--ease), color var(--ease);
+}
+.back-link:hover { background: var(--text); color: var(--bg); }

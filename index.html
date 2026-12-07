@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light"></html>
+<html lang="es" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,34 +10,32 @@
     <meta property="og:type" content="website">
     <link rel="stylesheet" href="styles/tokens.css">
     <link rel="stylesheet" href="styles/base.css">
-    <link rel="stylesheet" href="styles/layout.css">
-    <link rel="stylesheet" href="styles/book-cover.css">
-    <link rel="stylesheet" href="styles/webgpu-transitions.css">
-    <script type="module" src="js/book-cover.js"></script>
-    <script type="module" src="js/webgpu-transition.js"></script>
+    <link rel="stylesheet" href="styles/scenes.css">
+    <script type="module" src="js/theme-init.js"></script>
 </head>
-<body>
-    <main id="main" class="book-stage">
-        <article class="book-cover">
-            <div class="book-cover__spine" aria-hidden="true"></div>
-            <header class="book-cover__header">
-                <p class="book-cover__kicker">FREMITO</p>
-                <h1 class="book-cover__title">ARTE COMO LENGUAJE UNIVERSAL</h1>
-                <p id="book-phrase" class="book-cover__phrase" aria-live="polite">
-                    hola
-                </p>
-            </header>
-            <div id="book-canvas" class="book-cover__canvas"></div>
-        </article>
-        <section id="cover-gallery" class="cover-gallery" aria-labelledby="cover-gallery-title" hidden>
-            <header class="cover-gallery__header">
-                <h2 id="cover-gallery-title" class="cover-gallery__title"></h2>
-                <a id="cover-gallery-link" class="cover-gallery__link" href="#">Ver sección</a>
-                <button id="cover-gallery-close" class="cover-gallery__close" type="button" aria-label="Cerrar galería">&times;</button>
-            </header>
-            <div id="cover-gallery-grid" class="cover-gallery__grid"></div>
-        </section>
+<body class="page page--home">
+    <main id="main" class="scene">
+        <h1 class="sr-only">Fremito</h1>
+        <nav class="scene__nav" aria-label="Secciones del porfolio">
+            <ul class="scene__list">
+                <li class="scene__item scene__item--1">
+                    <a class="scene-btn" href="pages/dibujos.html" aria-label="Ir a Dibujos">
+                        <img class="scene-btn__art" src="assets/drawings/primera%20pantalla/boton%201.png" alt="" decoding="async" draggable="false">
+                    </a>
+                </li>
+                <li class="scene__item scene__item--2">
+                    <!-- Sin navegación por ahora. Para activarlo: cambiar <button> por <a href="..."> -->
+                    <button class="scene-btn" type="button" aria-disabled="true" aria-label="Sección 2 (próximamente)">
+                        <img class="scene-btn__art" src="assets/drawings/primera%20pantalla/boton%202.png" alt="" decoding="async" draggable="false">
+                    </button>
+                </li>
+                <li class="scene__item scene__item--3">
+                    <button class="scene-btn" type="button" aria-disabled="true" aria-label="Sección 3 (próximamente)">
+                        <img class="scene-btn__art" src="assets/drawings/primera%20pantalla/boton%203.png" alt="" decoding="async" draggable="false">
+                    </button>
+                </li>
+            </ul>
+        </nav>
     </main>
-    <canvas id="wg-transition" class="wg-canvas" aria-hidden="true"></canvas>
 </body>
 </html>
