@@ -1,4 +1,4 @@
-const ROOT = new URL("../../assets/drawings/", import.meta.url);
+const ROOT = new URL("../assets/drawings/", import.meta.url);
 const asset = (folder, file) => new URL(`${folder}/${file}`, ROOT).href;
 
 const define = (n, cover, photos) => {
