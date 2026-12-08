@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="../styles/tokens.css">
     <link rel="stylesheet" href="../styles/base.css">
     <link rel="stylesheet" href="../styles/layout.css">
+    <script src="../js/theme-init.js"></script>
     <script type="module" src="../js/main.js"></script>
 </head>
 <body class="page page--sub">
@@ -41,7 +42,7 @@
         </section>
     </main>
 
-    <dialog id="modal" class="modal" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-summary">
+    <dialog id="modal" class="modal" aria-labelledby="modal-title" aria-describedby="modal-summary">
         <div class="modal__body">
             <button class="icon-btn modal__close" type="button" data-close aria-label="Cerrar detalle">
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
@@ -51,11 +52,11 @@
             <p id="modal-category" class="tag"></p>
             <h2 id="modal-title"></h2>
             <p id="modal-summary" class="muted"></p>
-            <h4>problema</h4>
+            <h3>problema</h3>
             <p id="modal-problem"></p>
-            <h4>solución técnica</h4>
+            <h3>solución técnica</h3>
             <p id="modal-solution"></p>
-            <h4>stack utilizado</h4>
+            <h3>stack utilizado</h3>
             <ul id="modal-stack" class="tags"></ul>
             <div id="modal-links" class="actions"></div>
         </div>

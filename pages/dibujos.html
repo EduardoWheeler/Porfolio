@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="../styles/base.css">
     <link rel="stylesheet" href="../styles/scenes.css">
     <link rel="stylesheet" href="../styles/dibujos-viewer.css">
-    <script type="module" src="../js/theme-init.js"></script>
+    <script src="../js/theme-init.js"></script>
     <script type="module" src="../js/dibujos.js"></script>
 </head>
 <body class="page page--dibujos" data-level="covers">
@@ -22,12 +22,10 @@
     <main id="main">
         <h1 class="sr-only">Dibujos</h1>
         <div class="scene" aria-hidden="true"></div>
-
-        <!-- Escenario persistente: WebGPU (canvas) o fallback con <img> -->
+        
         <canvas id="gl" class="gallery__canvas" aria-hidden="true"></canvas>
         <div id="fallback" class="gallery__fallback" aria-hidden="true"></div>
-
-        <!-- Slots y controles: reservan el espacio donde el escenario dibuja las imágenes -->
+        
         <section id="gallery" class="gallery" aria-label="Galería de dibujos">
             <div id="slot-main" class="slot slot--main">
                 <button id="open" class="slot__hit" type="button" aria-label="Abrir dibujo"></button>
