@@ -1,0 +1,21 @@
+# Entornos virtuales y caché de Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Documento generado por exportar_a_word.py
+Codigo_Proyecto.docx
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Dependencias y builds (por si se agregan en el futuro)
+node_modules/
+dist/
+build/

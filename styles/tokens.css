@@ -24,10 +24,9 @@
     --nav-h: 4rem;
     --ease: 0.18s ease;
 
-    
-    --bg-home-image: url("../assets/drawings/primera pantalla/fondo de pantalla.png");
-    --bg-dibujos-image: url("../assets/drawings/pantalla dibujos/fondo dibujos.png");
-    --bg-subpage-image: none; 
+    --bg-home-image: url("../assets/drawings/primerapantalla/fondo de pantalla.png");
+    --bg-dibujos-image: url("../assets/drawings/pantalladibujos/fondo dibujos.png");
+    --bg-subpage-image: none;
     --bg-home-color: var(--bg);
     --bg-dibujos-color: var(--bg);
     --bg-subpage-color: var(--bg);
@@ -49,18 +48,16 @@
     --ink: #efeae0;
 }
 
-
 .page--home,
 .page--dibujos {
-    --page-bg-size: cover;        
+    --page-bg-size: cover;
     --page-bg-filter: blur(28px) brightness(0.92);
-    --page-bg-scale: 1.15;       
+    --page-bg-scale: 1.15;
 }
 
 .page--home {
     --page-bg-image: var(--bg-home-image);
     --page-bg-color: var(--bg-home-color);
-    
     --scene-w: 1920;
     --scene-h: 1080;
 }
@@ -68,7 +65,7 @@
 .page--dibujos {
     --page-bg-image: var(--bg-dibujos-image);
     --page-bg-color: var(--bg-dibujos-color);
-    --scene-w: 1920;              
+    --scene-w: 1920;
     --scene-h: 1080;
 }
 
