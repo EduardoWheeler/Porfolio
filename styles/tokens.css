@@ -24,8 +24,8 @@
     --nav-h: 4rem;
     --ease: 0.18s ease;
 
-    --bg-home-image: url("../assets/drawings/primerapantalla/fondo de pantalla.png");
-    --bg-dibujos-image: url("../assets/drawings/pantalladibujos/fondo dibujos.png");
+    --bg-home-image: url("../assets/drawings/primerapantalla/fondodepantalla.png");
+    --bg-dibujos-image: url("../assets/drawings/pantalladibujos/fondodibujos.png");
     --bg-subpage-image: none;
     --bg-home-color: var(--bg);
     --bg-dibujos-color: var(--bg);
